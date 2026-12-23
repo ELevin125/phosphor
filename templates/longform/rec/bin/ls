@@ -1,0 +1,3 @@
+#!/bin/bash
+# Recording-only wrapper: hides the real account name in ls output.
+/usr/bin/ls "$@" | sed "s/$USER/dev/g"

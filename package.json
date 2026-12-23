@@ -25,6 +25,8 @@
     "cut": "tsx scripts/cut.ts",
     "check": "tsx scripts/check.ts",
     "precheck": "npm run sync",
+    "lf": "tsx scripts/longform.ts",
+    "prelf": "npm run sync --silent",
     "clean": "tsx scripts/clean.ts",
     "test": "vitest run",
     "lint": "eslint .",

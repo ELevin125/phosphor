@@ -1,0 +1,45 @@
+slug: __SLUG__
+theme: teal
+title: Working title
+lang: c
+fps: 30
+type: educational
+profile: landscape
+
+# Voice processing. `trim: 5` matters: `npm run lf pace` has already dealt with the pauses,
+# and the normal trim would flatten the ones it kept.
+vo:
+  bass: 6
+  hpf: 65
+  mid: -2
+  midf: 550
+  trim: 5
+  tail: 1.2
+
+# Read by `npm run lf`. Files are in public/videos/__SLUG__/.
+longform:
+  takes:
+    - file: raw.wav
+    # - { file: raw.wav, from: 0, to: 22.0 }     # part of a take, in seconds
+    # - { file: redo.wav }                       # a replacement, spliced in here
+    # - { file: outro.wav, gap: 1.5 }            # silence first, then the outro
+  # pauses: { whole: 0.35, share: 0.4, max: 0.9 }  # these are the defaults
+  # holds: [{ at: 309.2, keep: 2.4 }]            # a pause to protect: any second inside it, on the joined takes
+  # speedup: 1.08                                # slow stretches only; off unless set
+  # keepPace: [[200, 260]]                       # never speed these up, above all demos
+  # extend: { explain: 1.2 }                     # hold the picture before this beat a little longer
+
+# Words whisper mishears, fixed on every retime.
+corrections: {}
+
+# The vo lines are placeholders for the example scenes. Replace them with the approved script.
+beats:
+  - id: hook
+    duration: 5
+    vo: This is the first line, and something lands on the word.
+  - id: explain
+    duration: 6
+    vo: Then it calms down, and we look at one thing at a time.
+  - id: outro
+    duration: 4
+    vo: And that is it, see you in the next one.

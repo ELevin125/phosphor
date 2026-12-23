@@ -3,7 +3,7 @@
 Where the project actually is. Rewritten freely — this doc has no historical
 value, and if it disagrees with reality, reality wins.
 
-**Last updated:** 2026-08-05
+**Last updated:** 2026-12-23
 
 ## In one paragraph
 
@@ -157,6 +157,10 @@ here if either is ever recut.
   untrusted input reaches it.
 
 ## Not built
+
+**Update, 2026-12-23:** long-form has shipped once (`handmade-exe`), without the
+machinery below. The working method is `references/long-form.md` in the skill,
+with `templates/longform/` and `npm run lf`. The table is the original plan.
 
 Everything long-form. Specifically:
 

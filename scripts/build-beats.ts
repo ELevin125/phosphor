@@ -63,9 +63,10 @@ const build = (slug: string): void => {
   const seconds = total / fps;
 
   // A showcase runs as long as its footage does -- there is no script to pace,
-  // so a runtime target would be meaningless. Explainers are paced by speech
+  // so a runtime target would be meaningless. Landscape is long-form, which has
+  // no fixed target either. Short explainers are paced by speech
   // (35-50s) or, when silent, by reading speed (18-40s).
-  if (doc.type !== 'showcase') {
+  if (doc.type !== 'showcase' && doc.profile !== 'landscape') {
     const [lo, hi] = doc.silent ? [18, 40] : [35, 50];
     if (seconds < lo || seconds > hi) {
       console.warn(

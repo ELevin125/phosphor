@@ -2,6 +2,7 @@
  * Scaffolds the two directories a video needs.
  *
  *   npm run new <slug>
+ *   npm run new <slug> longform   also copies templates/longform (landscape, 5+ minutes)
  *
  *   projects/<slug>/        code, script and timings — written during the build
  *   public/videos/<slug>/   your recording and footage — where you paste things
@@ -13,15 +14,16 @@
  *
  * Deliberately does NOT create script.md or beats.yaml. The script is a Phase 1
  * deliverable that gets written and approved before any of the build exists, and
- * a stub file sitting there invites filling it in out of order.
+ * a stub file sitting there invites filling it in out of order. `longform` is the
+ * exception: its beats.yaml holds example lines so the starter renders at once.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const slug = process.argv[2];
 
 if (!slug || slug.startsWith('-')) {
-  console.error('usage: npm run new <slug>');
+  console.error('usage: npm run new <slug> [longform]');
   console.error('   e.g. npm run new every-frame');
   process.exit(1);
 }
@@ -49,6 +51,7 @@ for (const dir of [projectDir, mediaDir]) {
 }
 
 /** A note in the media folder, so the expected filenames are visible from the file manager. */
+const LONG = process.argv.slice(3).some((a) => a.replace(/^--/, '') === 'longform');
 const readme = join(mediaDir, 'README.md');
 if (!existsSync(readme)) {
   writeFileSync(
@@ -59,7 +62,11 @@ Paste your recording and any footage into this folder.
 
 ## Voiceover
 
-Save the raw recording as:
+${LONG ? `Save the raw recording as \`raw.wav\`, any redone lines as their own files, and
+the outro as \`outro.wav\`. List them under \`longform: takes:\` in
+\`projects/${slug}/beats.yaml\`, then run \`npm run lf pace ${slug}\`.
+
+Don't name a recording vo.wav or vo.raw.wav: the tools write those.` : `Save the raw recording as:
 
     vo.wav
 
@@ -69,7 +76,7 @@ transcribes it locally, and re-times every beat from your actual delivery.
 Your original is never modified — the first run copies it to \`vo.raw.wav\` and
 works from that copy forever after, so audio settings can be re-tried freely.
 Those settings live in the \`vo:\` block of \`projects/${slug}/beats.yaml\`,
-not in command-line flags.
+not in command-line flags.`}
 
 ## Footage
 
@@ -83,6 +90,20 @@ Nothing in this folder is tracked by git. It is yours.
 `,
   );
   made.push(readme);
+}
+
+if (LONG) {
+  const from = join(ROOT, 'templates', 'longform');
+  if (existsSync(join(projectDir, 'beats.yaml')) || existsSync(join(projectDir, 'Video.tsx'))) {
+    console.error(`${slug} already has a video in it, so the starter was not copied over it.`);
+    process.exit(1);
+  }
+  for (const f of readdirSync(from, { withFileTypes: true })) {
+    if (f.name === 'art') cpSync(join(from, 'art'), join(mediaDir, 'art'), { recursive: true });
+    else if (f.isDirectory()) cpSync(join(from, f.name), join(projectDir, f.name), { recursive: true });
+    else writeFileSync(join(projectDir, f.name), readFileSync(join(from, f.name), 'utf8').replaceAll('__SLUG__', slug));
+  }
+  made.push(join(projectDir, 'Video.tsx'), join(mediaDir, 'art'));
 }
 
 for (const p of made) {

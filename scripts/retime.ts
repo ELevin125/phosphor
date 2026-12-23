@@ -2,8 +2,8 @@
  * Re-times a video against its recorded voiceover, with a review gate.
  *
  *   npm run retime <slug>            transcribe, then STOP for review
- *   npm run retime <slug> --apply    accept the reviewed transcript, re-time
- *   npm run retime <slug> --force    re-transcribe, discarding review edits
+ *   npm run retime <slug> -- --apply    accept the reviewed transcript, re-time
+ *   npm run retime <slug> -- --force    re-transcribe, discarding review edits
  *
  * The gate exists because the caption text IS the transcript. Whatever whisper
  * hears is burned into the finished video, and the errors it makes are not the
@@ -38,6 +38,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { availableParallelism } from 'node:os';
 import {
   downloadWhisperModel,
   installWhisperCpp,
@@ -323,7 +324,7 @@ const buildReview = (
     ``,
     `  Fix any word whisper got wrong, then run:`,
     ``,
-    `      npm run retime ${slug} --apply`,
+    `      npm run retime ${slug} -- --apply`,
     ``,
     `  This text becomes the burned-in captions verbatim, punctuation and`,
     `  capitalisation included. Timings are re-derived from the audio by`,
@@ -365,8 +366,8 @@ const stageOne = async (): Promise<void> => {
     if (sha(readFileSync(reviewPath, 'utf8')) !== cache.generated) {
       console.error(`${reviewPath} has been edited since it was generated.`);
       console.error('Re-transcribing would discard those edits.\n');
-      console.error(`  npm run retime ${slug} --apply    keep them, carry on`);
-      console.error(`  npm run retime ${slug} --force    discard them, transcribe again`);
+      console.error(`  npm run retime ${slug} -- --apply    keep them, carry on`);
+      console.error(`  npm run retime ${slug} -- --force    discard them, transcribe again`);
       process.exit(1);
     }
   }
@@ -391,6 +392,8 @@ const stageOne = async (): Promise<void> => {
     whisperCppVersion: WHISPER_VERSION,
     model: WHISPER_MODEL,
     tokenLevelTimestamps: true,
+    // whisper.cpp defaults to 4 threads; leave two cores for everything else
+    additionalArgs: [['-t', String(Math.max(4, availableParallelism() - 2))]],
   });
 
   const { captions } = toCaptions({ whisperCppOutput: result });
@@ -474,7 +477,7 @@ const stageOne = async (): Promise<void> => {
   }
 
   console.log(`\n⏸  review ${reviewPath.replace(process.cwd() + '/', '')}, then:`);
-  console.log(`     npm run retime ${slug} --apply`);
+  console.log(`     npm run retime ${slug} -- --apply`);
 };
 
 // ============================================================ stage two

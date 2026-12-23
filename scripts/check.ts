@@ -19,8 +19,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bundle } from '@remotion/bundler';
-import { withAliases } from './webpack-override';
+import { bundleProject } from './slim-bundle';
 import { getCompositions, openBrowser, renderStill } from '@remotion/renderer';
 import { PROFILES, type Layout } from '../src/kit/layout';
 import type { ProbeBox } from '../src/kit/Probe';
@@ -256,11 +255,7 @@ const main = async (): Promise<void> => {
   const qaBase = join(ROOT, 'out');
 
   console.log('› bundling...');
-  const serveUrl = await bundle({
-    entryPoint: join(ROOT, 'src', 'index.ts'),
-    onProgress: () => undefined,
-    webpackOverride: withAliases,
-  });
+  const serveUrl = await bundleProject(target.replace(/-(gizmo|teal)$/, ''));
 
   const comps = await getCompositions(serveUrl);
   const matches = comps.filter((c) => c.id === target || c.id.startsWith(`${target}-`));
@@ -282,7 +277,7 @@ const main = async (): Promise<void> => {
     const profileName = comp.width > comp.height ? 'landscape' : 'portrait';
     const layout = PROFILES[profileName];
 
-    const slug = comp.id.replace(/-gizmo$/, '');
+    const slug = comp.id.replace(/-(gizmo|teal)$/, '');
     const tmp = join(qaBase, slug, 'qa', '.check');
     mkdirSync(tmp, { recursive: true });
 

@@ -23,6 +23,7 @@ src/music.generated.ts
 
 # Voiceovers and gameplay footage.
 public/videos/
+public/background/
 
 # The music library. music.yaml is tracked as the manifest format and worked
 # example; the audio is not ours to redistribute, and analysis JSON without its
@@ -30,3 +31,4 @@ public/videos/
 public/music/**
 !public/music/
 !public/music/music.yaml
+.claude/launch.json

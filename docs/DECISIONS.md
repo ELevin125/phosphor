@@ -140,7 +140,12 @@ is deliberate friction.
 
 ## D007 — Long-form is a different product, and unproven
 
-**2026-07-31** · active
+**2026-07-31** · superseded in part, 2026-12-23
+
+> `handmade-exe` (4:58 plus outro) shipped on 2026-12-21. The caution about
+> coherence and editorial judgement held up; the 5-minute cap and the
+> one-chapter pilot are gone. How it is done now is in the skill's
+> `references/long-form.md`.
 
 Long-form is capped at 5 minutes, educational deep dives only, landscape, no
 burned-in captions, one narration file supplied by the user.

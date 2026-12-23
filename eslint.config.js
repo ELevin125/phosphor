@@ -21,6 +21,7 @@ export default tseslint.config(
       'out/**',
       '.tooling/**',
       'projects/**',
+      'templates/**',
       'src/*.generated.ts',
     ],
   },

@@ -1,12 +1,13 @@
 ---
 name: phosphor
-description: Plan, script and animate short-form programming explainer videos (Instagram Reels / YouTube Shorts) with Remotion. Use when asked to make a video, short, or reel about a programming concept, or to edit/re-time an existing one in this project.
+description: Plan, script and animate short-form programming explainer videos (Instagram Reels / YouTube Shorts) with Remotion. Use when asked to make a video, short, or reel about a programming concept, or to edit/re-time an existing one in this project. Also for gameplay shorts and devlogs about the user's game DEADPIXEL, and for long landscape YouTube videos (5+ minutes) on the general programming channel.
 ---
 
 # Phosphor — programming explainers
 
 Vertical 1080x1920 @ 30fps. Two kinds: **explainers** (40-50s, usually
-narrated) and **showcases** (footage with a label, as long as the clip). The
+narrated) and **showcases** (footage with a label, as long as the clip).
+Landscape videos of five minutes or more have their own guide, below. The
 user records any voiceover themselves, so the script is a deliverable, not an
 internal artifact.
 
@@ -20,6 +21,13 @@ All paths below are relative to the repository root.
 - `references/kit.md` — the components a video may use.
 - `references/style.md` — theme contract, caption rules, composition rules.
 - `references/script-format.md` — script and `beats.yaml` format.
+- `references/gameplay-shorts.md` — **any short about DEADPIXEL starts here.**
+  Full-frame gameplay with its own story shape, shot recipes and edit settings.
+  It overrides the visual and narration rules below where they disagree.
+- `references/long-form.md` — **any landscape or 5+ minute video starts here.**
+  Its own workflow, two visual styles, starter project (`npm run new <slug>
+  longform`) and tools (`npm run lf`). It overrides everything below where they
+  disagree, including runtime, captions, theme and "kit components only".
 
 ## Environment
 
@@ -36,6 +44,13 @@ export PATH="$PWD/.tooling/node-v22.23.1-linux-x64/bin:$PATH"
 # The workflow has two phases with a hard stop between them
 
 ## Phase 0 — what kind of video is this?
+
+**A short about the user's game is a gameplay short** unless they say otherwise.
+Follow `references/gameplay-shorts.md`. The rest of this section is for
+programming explainers and showcases.
+
+**A landscape video, or one of several minutes, is long-form.** Follow
+`references/long-form.md`.
 
 **Ask this before anything else.** Not every video teaches something, and
 assuming it does produces hooks, misconception research and payoff lines for a
@@ -270,7 +285,7 @@ questions. **Run them in this order.**
 
 ```bash
 npm run check <slug>                    # 24 sampled frames, text report
-npm run check <slug> --samples 40       # denser, for long-form
+npm run check <slug> -- --samples 40    # denser
 ```
 
 This measures every painted element against the layout profile and reports
@@ -340,24 +355,28 @@ that picks, sorts or ranks**. That is where the invisible bugs live.
 since the last edit.** Never report a scene as finished on the strength of a
 successful render — a render exits 0 with text hanging off the frame.
 
-Every video ships in `gizmo`, so there is one composition per project.
+Every short ships in `gizmo` (long-form uses `teal`), so there is one composition per project.
 
 ---
 
 # Commands
 
+**npm drops options that start with `--` unless a bare `--` comes first:**
+`npm run retime <slug> -- --apply`. Without it the option is ignored silently.
+
 ```bash
 npm run studio                                   # interactive preview
 npm run script [slug]                            # Phase 1.5 script self-review
-npm run cut <slug> [--write]                     # drop clap-marked retakes
+npm run cut <slug> [-- --write]                  # drop clap-marked retakes
 npm run build-beats [slug]                       # beats.yaml -> generated ts
 npm run retime <slug>                            # re-time from recorded VO
 npm run captions [slug]                          # caption phrasing report
-npm run check <slug> [--samples N]               # machine QA — run this first
+npm run check <slug> [-- --samples N]            # machine QA — run this first
 npm run test                                     # unit tests
 npm run lint                                     # eslint
 npm run typecheck                                # tsc --noEmit
-npm run clean [slug] [--renders] [--all]         # wipe out/ working files
+npm run clean [slug] [-- --renders | --all]      # wipe out/ working files
+npm run lf <command> <slug>                      # long-form tools, see long-form.md
 
 ./scripts/contact-sheet.sh <comp-id> [--count N] [--cols N] [--scale S] [--debug]
 ./scripts/render.sh <comp-id> [--deliver]        # numbered MP4 in out/<slug>/renders/

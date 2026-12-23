@@ -1,4 +1,5 @@
 import { gizmo } from './gizmo';
+import { teal } from './teal';
 import type { ThemeSpec } from './types';
 
 export type {
@@ -23,7 +24,7 @@ export type {
  * would slot into if one is ever wanted. What went away is the *cross-product*
  * — one theme means one composition per project, not ten.
  */
-export const themes = { gizmo } as const;
+export const themes = { gizmo, teal } as const;
 
 export type ThemeName = keyof typeof themes;
 

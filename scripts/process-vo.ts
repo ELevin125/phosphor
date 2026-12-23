@@ -160,6 +160,21 @@ const PAD = flag('pad', 0.3);
  */
 const TRIM = flag('trim', 0.7);
 /**
+ * A pause to leave whole, given as any second inside it in `vo.raw.wav`.
+ * -1 keeps none.
+ *
+ * Trimming cannot tell a held beat from a lost place: both are silence. When
+ * the read stops on purpose so the picture can carry a moment, say where.
+ */
+const KEEP = flag('keep', -1);
+/**
+ * Silence added after the last word, in seconds.
+ *
+ * The last beat ends where the audio does, so this is how a video holds on its
+ * final shot.
+ */
+const TAIL = flag('tail', 0);
+/**
  * Low-shelf gain in dB at 200Hz — chest and body.
  *
  * The cure for a thin voice. A close mic that is not that close, or any source
@@ -343,6 +358,9 @@ const keepRanges = (path: string, maxSilence: number): { keep: Span[]; cut: numb
   for (const s of silences) {
     const leading = s.start <= 0.05;
     const trailing = s.end >= total - 0.05;
+    if (KEEP >= s.start && KEEP <= s.end) {
+      continue;
+    }
     const allowance = leading ? 0 : trailing ? 0.5 : maxSilence;
     if (s.end - s.start <= allowance) {
       continue;
@@ -533,6 +551,7 @@ const chain = (push: number, loudnormArg: string): string =>
     WORKING_LIMIT,
     loudnormArg,
     SAFETY_LIMIT,
+    ...(TAIL > 0 ? [`apad=pad_dur=${TAIL}`] : []),
   ].join(',');
 
 const LOUDNORM = `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`;
